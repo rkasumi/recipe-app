@@ -1,5 +1,7 @@
 # recipe-app
 
+専用Skillの正本は `.agents/skills/`。Claude・Grok向けの `.claude/skills` は同じ正本への互換リンクで、本文を複製しない。
+
 ## 開発と利用
 
 - 開発・通常利用ともこのrepoをrootにし、チャットは目的別に分ける。repo外で扱う場所は実データの入力・JSON出力など必要な範囲に絞り、変更する別repoではそのrepoの指示を確認する。
