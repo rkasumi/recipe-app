@@ -29,10 +29,12 @@ describe("api", () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "recipe-app-"));
     const config = loadConfig({ DATA_DIR: tempDir });
     db = openDatabase(config);
+    journalDb = openJournalDatabase(config);
     importRecipeFile(db, config, fixturePath, { dryRun: false });
 
-    const health = getHealthStatus(db);
+    const health = getHealthStatus(db, journalDb);
     assert.equal(health.recipeCount, 1);
+    assert.equal(health.journalReady, true);
 
     const list = getRecipeListResponse(db, "玉ねぎ");
     assert.equal(list.recipes[0].id, "oyakodon-basic");
@@ -111,6 +113,26 @@ describe("api", () => {
       assert.equal(spa.status, 200);
       assert.ok((await spa.text()).includes("<title>recipe-app</title>"));
     });
+  });
+
+  it("fails health when the journal database is unavailable", async () => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "recipe-app-"));
+    const config = loadConfig({ DATA_DIR: tempDir });
+    db = openDatabase(config);
+    journalDb = openJournalDatabase(config);
+    const app = createServer({ config, db, journalDb });
+    journalDb.close();
+    journalDb = null;
+    const originalConsoleError = console.error;
+    console.error = () => undefined;
+    try {
+      await withServer(app, async (baseUrl) => {
+        const response = await fetch(`${baseUrl}/health`);
+        assert.equal(response.status, 500);
+      });
+    } finally {
+      console.error = originalConsoleError;
+    }
   });
 
   it("does not expose internal error messages", async () => {

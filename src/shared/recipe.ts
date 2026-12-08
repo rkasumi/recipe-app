@@ -124,6 +124,7 @@ export interface HealthStatus {
   ok: boolean;
   recipeCount: number;
   dbReady: boolean;
+  journalReady: boolean;
 }
 
 export type RecipeNoteTarget = "recipe" | "ingredient" | "step";

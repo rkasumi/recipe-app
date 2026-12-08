@@ -20,7 +20,7 @@ export function createServer(context: AppContext): express.Express {
   app.use(express.json({ limit: "128kb" }));
 
   app.get(["/health", "/healthz"], (_req, res) => {
-    res.json(getHealthStatus(context.db));
+    res.json(getHealthStatus(context.db, context.journalDb));
   });
 
   app.get("/api/recipes", (req, res) => {
@@ -106,11 +106,15 @@ export function createServer(context: AppContext): express.Express {
   return app;
 }
 
-export function getHealthStatus(db: RecipeDatabase): HealthStatus {
+export function getHealthStatus(db: RecipeDatabase, journalDb: RecipeDatabase): HealthStatus {
+  const recipeCount = countRecipes(db);
+  // Read the journal table so a closed or broken journal DB fails the health check.
+  journalDb.prepare("SELECT 1 FROM recipe_notes LIMIT 1").get();
   return {
     ok: true,
-    recipeCount: countRecipes(db),
+    recipeCount,
     dbReady: true,
+    journalReady: true,
   };
 }
 

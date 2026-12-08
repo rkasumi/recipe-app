@@ -32,3 +32,29 @@ jobs:
       - run: pnpm -s build
       - run: pnpm run recipe:validate
       - run: pnpm run check:secrets
+
+  # main receives the same build and checks in GHCR Image; PRs build without pushing.
+  docker-build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+        with:
+          driver: docker
+      - uses: docker/build-push-action@v7
+        id: build
+        with:
+          context: .
+          file: ./Dockerfile
+          load: true
+          push: false
+          tags: recipe-app:pr
+      - name: Verify native database and API in the runtime image
+        env:
+          IMAGE_ID: ${{ steps.build.outputs.imageid }}
+        run: |
+          docker run --rm --network none \
+            -v "$PWD/fixtures:/fixtures:ro" \
+            -v "$PWD/scripts:/checks:ro" \
+            --entrypoint node "$IMAGE_ID" /checks/image-smoke.mjs /fixtures/recipes
