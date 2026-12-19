@@ -66,7 +66,7 @@ jobs:
         run: |
           docker run --rm --network none --read-only \
             --entrypoint node "$IMAGE_ID" \
-            -e 'const assert = require("node:assert/strict"); assert.equal(process.version, "v24.22.1"); const Database = require("better-sqlite3"); const db = new Database(":memory:"); assert.equal(db.prepare("SELECT 1 AS ok").get().ok, 1); db.close(); console.log(JSON.stringify({node: process.version, brotli: process.versions.brotli, openssl: process.versions.openssl}));'
+            -e 'const assert = require("node:assert/strict"); assert.equal(process.version, "v24.24.0"); const Database = require("better-sqlite3"); const db = new Database(":memory:"); assert.equal(db.prepare("SELECT 1 AS ok").get().ok, 1); db.close(); console.log(JSON.stringify({node: process.version, brotli: process.versions.brotli, openssl: process.versions.openssl}));'
       - name: Push the verified image
         run: docker push --all-tags ghcr.io/rkasumi/recipe-app
       - name: Write image summary
